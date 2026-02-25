@@ -1,0 +1,79 @@
+---
+# ========================================
+# 🗄️ STATEFULSET - POSTGRESQL (STAGING)
+# ========================================
+# StatefulSet pour la base de données PostgreSQL de myApp en staging.
+# Utilise un volume persistant pour garantir la conservation des données.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db-myapp-staging
+  namespace: myapp-staging
+  labels:
+    app: db-myapp-staging
+    environment: staging
+spec:
+  # Nom du service "headless" associé au StatefulSet
+  serviceName: db-myapp-staging
+  replicas: 1
+  revisionHistoryLimit: 5
+  # Politique de rétention des volumes persistants
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  selector:
+    matchLabels:
+      app: db-myapp-staging
+  template:
+    metadata:
+      labels:
+        app: db-myapp-staging
+        environment: staging
+    spec:
+      # Tu peux brancher ici une PriorityClass si tu en utilises
+      # priorityClassName: staging-normal
+      containers:
+        - name: db-myapp-staging
+          image: postgres:17
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+              name: postgres
+          # Ressources à adapter selon ton cluster
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "384Mi"
+          env:
+            - name: POSTGRES_DB
+              value: "myapp_staging"
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: myapp-staging-secrets
+                  key: db-user
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: myapp-staging-secrets
+                  key: db-password
+            - name: PGDATA
+              value: "/var/lib/postgresql/data/pgdata"
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+  # Définition du volume persistant utilisé par PostgreSQL
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        # StorageClass à adapter à ton cluster (Scaleway, AWS, GKE, etc.)
+        storageClassName: __DB_STORAGE_CLASS__
+        resources:
+          requests:
+            storage: 10Gi
+

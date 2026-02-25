@@ -1,0 +1,20 @@
+---
+# Service pour exposer le backend de myApp en staging à l'intérieur du cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp-backend-staging
+  namespace: myapp-staging
+  labels:
+    app: myapp-backend-staging
+    environment: staging
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 4000
+      protocol: TCP
+      name: http
+  selector:
+    app: myapp-backend-staging
+

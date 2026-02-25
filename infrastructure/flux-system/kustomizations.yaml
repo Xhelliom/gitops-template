@@ -1,0 +1,54 @@
+---
+# Kustomization pour l'environnement STAGING
+# ✅ Rôle : appliquer tous les manifests du dossier gitops/clusters/staging
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: myapp-staging
+  namespace: flux-system
+spec:
+  interval: 5m
+  # Chemin vers les manifests de staging dans le dépôt Git
+  # 💡 Quand tu copieras ce template, renomme "gitops-template" en "gitops"
+  path: ./gitops/clusters/staging
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: myapp-gitops
+  # Vérifications de santé minimales (DB + backend)
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: StatefulSet
+      name: db-myapp-staging
+      namespace: myapp-staging
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: myapp-backend-staging
+      namespace: myapp-staging
+  timeout: 5m
+
+---
+# Kustomization pour l'environnement PRODUCTION
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: myapp-production
+  namespace: flux-system
+spec:
+  interval: 5m
+  path: ./gitops/clusters/production
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: myapp-gitops
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: StatefulSet
+      name: db-myapp
+      namespace: myapp
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: myapp-backend
+      namespace: myapp
+  timeout: 5m
+

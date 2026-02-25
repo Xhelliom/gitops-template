@@ -1,0 +1,70 @@
+---
+# ========================================
+# 🚀 DEPLOYMENT - BACKEND (STAGING)
+# ========================================
+# Deployment pour le backend de myApp en staging.
+# FluxCD mettra à jour automatiquement l'image via l'ImagePolicy "myapp-backend-staging".
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp-backend-staging
+  namespace: myapp-staging
+  labels:
+    app: myapp-backend-staging
+    environment: staging
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: myapp-backend-staging
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: myapp-backend-staging
+        environment: staging
+    spec:
+      containers:
+        - name: myapp-backend-staging
+          # Image de base pour le backend en staging.
+          # Le commentaire `$imagepolicy` permet à Flux de mettre à jour le tag automatiquement.
+          image: __BACKEND_IMAGE_REPOSITORY__:staging # {"$imagepolicy": "flux-system:myapp-backend-staging"}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4000
+              name: http
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "384Mi"
+          env:
+            # Port d'écoute de l'application
+            - name: PORT
+              value: "4000"
+            # Environnement Node
+            - name: NODE_ENV
+              value: "staging"
+            # Configuration basique de la base de données
+            - name: DB_HOST
+              value: "db-myapp-staging.myapp-staging.svc.cluster.local"
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: "myapp_staging"
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: myapp-staging-secrets
+                  key: db-user
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: myapp-staging-secrets
+                  key: db-password
+            # 💡 Tu peux ajouter ici toutes les autres variables nécessaires (JWT, providers, etc.)
+

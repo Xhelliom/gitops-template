@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Namespace logique pour l'environnement staging de myApp
+namespace: myapp-staging
+
+resources:
+  # Base de données PostgreSQL (StatefulSet)
+  - statefulsets/db-statefulset.yaml
+
+  # Backend principal de l'application (Deployment)
+  - deployments/backend-deployment.yaml
+
+  # Services pour exposer le backend et la DB dans le cluster
+  - services/backend-service.yaml
+  - services/db-service.yaml
+

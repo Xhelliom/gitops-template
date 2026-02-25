@@ -1,0 +1,20 @@
+---
+# GitRepository pour FluxCD - pointe vers le dépôt Git du projet
+# ✅ À adapter : url + branche si besoin
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: myapp-gitops
+  namespace: flux-system
+spec:
+  interval: 5m
+  # URL du dépôt Git qui contient le dossier `gitops/`
+  # Exemple : https://github.com/mon-org/myapp
+  url: __GIT_REPO_URL__
+  ref:
+    # Branche par défaut, à adapter si tu utilises `master` ou autre
+    branch: main
+  # Si ton dépôt est privé, décommente et configure le secret
+  # secretRef:
+  #   name: github-token
+

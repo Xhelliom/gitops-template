@@ -1,0 +1,66 @@
+---
+# ========================================
+# 🚀 DEPLOYMENT - BACKEND (PRODUCTION)
+# ========================================
+# Deployment pour le backend de myApp en production.
+# FluxCD utilisera l'ImagePolicy "myapp-backend" pour choisir les versions stables (semver >= 1.0.0).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp-backend
+  namespace: myapp
+  labels:
+    app: myapp-backend
+    environment: production
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: myapp-backend
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: myapp-backend
+        environment: production
+    spec:
+      containers:
+        - name: myapp-backend
+          # Tag d'exemple "1.0.0" – Flux sera en charge de mettre à jour ce tag
+          image: __BACKEND_IMAGE_REPOSITORY__:1.0.0 # {"$imagepolicy": "flux-system:myapp-backend"}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4000
+              name: http
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          env:
+            - name: PORT
+              value: "4000"
+            - name: NODE_ENV
+              value: "production"
+            - name: DB_HOST
+              value: "db-myapp.myapp.svc.cluster.local"
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: "myapp"
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: myapp-secrets
+                  key: db-user
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: myapp-secrets
+                  key: db-password
+            # 💡 Ajouter ici les variables sensibles (JWT, providers, S3, etc.) via des secrets Kubernetes.
+

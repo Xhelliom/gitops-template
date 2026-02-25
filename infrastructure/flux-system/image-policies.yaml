@@ -1,0 +1,36 @@
+---
+# ImagePolicy pour le backend staging
+# ✅ Objectif : suivre automatiquement les images taggées "staging" (optionnellement avec timestamp)
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: myapp-backend-staging
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: myapp-backend-staging
+  # On autorise les tags "staging" ou "staging-YYYYMMDD-HHmmss"
+  filterTags:
+    pattern: "^staging(-[0-9]{8}-[0-9]{6})?$"
+  policy:
+    alphabetical:
+      order: desc
+  # Digest pinning : suit toujours le dernier digest même si le tag reste "staging"
+  digestReflectionPolicy: Always
+  interval: 5m
+
+---
+# ImagePolicy pour le backend production
+# ✅ Objectif : ne déployer que des versions sémantiques stables (>= 1.0.0)
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: myapp-backend
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: myapp-backend
+  policy:
+    semver:
+      range: ">=1.0.0"
+

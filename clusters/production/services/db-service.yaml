@@ -1,0 +1,20 @@
+---
+# Service pour exposer PostgreSQL (production) au sein du namespace myapp.
+apiVersion: v1
+kind: Service
+metadata:
+  name: db-myapp
+  namespace: myapp
+  labels:
+    app: db-myapp
+    environment: production
+spec:
+  type: ClusterIP
+  ports:
+    - port: 5432
+      targetPort: 5432
+      protocol: TCP
+      name: postgres
+  selector:
+    app: db-myapp
+

@@ -1,0 +1,30 @@
+---
+# ImageRepository pour le backend staging
+# ✅ Rôle : dire à Flux où trouver les images Docker du backend
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: myapp-backend-staging
+  namespace: flux-system
+spec:
+  # Repo d’images du backend
+  # Exemple : rg.fr-par.scw.cloud/namespace/myapp/backend
+  image: __BACKEND_IMAGE_REPOSITORY__
+  interval: 5m
+  # Si ton registre est privé, configure un secret d’authentification
+  # secretRef:
+  #   name: my-regcred
+
+---
+# ImageRepository pour le backend production
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: myapp-backend
+  namespace: flux-system
+spec:
+  image: __BACKEND_IMAGE_REPOSITORY__
+  interval: 5m
+  # secretRef:
+  #   name: my-regcred
+

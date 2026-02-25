@@ -1,0 +1,72 @@
+---
+# ========================================
+# 🗄️ STATEFULSET - POSTGRESQL (PRODUCTION)
+# ========================================
+# StatefulSet pour la base de données PostgreSQL de myApp en production.
+# À dimensionner et surveiller avec attention (sauvegardes, monitoring, etc.).
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db-myapp
+  namespace: myapp
+  labels:
+    app: db-myapp
+    environment: production
+spec:
+  serviceName: db-myapp
+  replicas: 1
+  revisionHistoryLimit: 5
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  selector:
+    matchLabels:
+      app: db-myapp
+  template:
+    metadata:
+      labels:
+        app: db-myapp
+        environment: production
+    spec:
+      containers:
+        - name: db-myapp
+          image: postgres:17
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+              name: postgres
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          env:
+            - name: POSTGRES_DB
+              value: "myapp"
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: myapp-secrets
+                  key: db-user
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: myapp-secrets
+                  key: db-password
+            - name: PGDATA
+              value: "/var/lib/postgresql/data/pgdata"
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: __DB_STORAGE_CLASS__
+        resources:
+          requests:
+            storage: 20Gi
+

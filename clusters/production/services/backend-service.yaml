@@ -1,0 +1,20 @@
+---
+# Service pour exposer le backend de myApp en production à l'intérieur du cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp-backend
+  namespace: myapp
+  labels:
+    app: myapp-backend
+    environment: production
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 4000
+      protocol: TCP
+      name: http
+  selector:
+    app: myapp-backend
+
