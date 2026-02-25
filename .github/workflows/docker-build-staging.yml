@@ -1,0 +1,100 @@
+# ========================================
+# 🐳 Build & Push Docker Images (Staging) - TEMPLATE
+# ========================================
+# Workflow générique : build et push d'une image backend vers le registry Scaleway.
+# Déclenché sur push vers la branche develop (ou à adapter).
+#
+# À configurer dans le dépôt :
+# - Secrets GitHub : SCW_SECRET_KEY, CONTAINER_REGISTRY_ENDPOINT
+# - Variables d'environnement (optionnel) : REGISTRY, IMAGE_NAME
+# - Adapter le chemin du Dockerfile (context/file) si besoin
+#
+name: 🐳 Build & Push Docker Images (Staging)
+
+on:
+  push:
+    branches:
+      - develop
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".github/**"
+      - "gitops/**"
+      - "gitops-template/**"
+
+env:
+  # Registry Scaleway : format rg.fr-par.scw.cloud/<namespace>
+  # À remplacer par ton namespace (ex: namespace-optimistic-hamilton)
+  REGISTRY: rg.fr-par.scw.cloud/my-namespace
+  # Nom du projet / préfixe des images (ex: myapp → myapp/backend)
+  IMAGE_NAME: myapp
+  TAG_STAGING: staging
+  PLATFORMS: linux/amd64
+
+jobs:
+  build-and-push:
+    name: Build & Push Backend (Staging)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🔧 Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: |
+            image=moby/buildkit:latest
+          platforms: ${{ env.PLATFORMS }}
+
+      # Authentification Scaleway : username "nologin", password = Secret Key de l'API
+      # Secrets requis : SCW_SECRET_KEY, CONTAINER_REGISTRY_ENDPOINT (ex: rg.fr-par.scw.cloud)
+      - name: 🔐 Login to Scaleway Container Registry
+        uses: docker/login-action@v3
+        with:
+          username: nologin
+          password: ${{ secrets.SCW_SECRET_KEY }}
+          registry: ${{ secrets.CONTAINER_REGISTRY_ENDPOINT }}
+
+      - name: 📅 Generate timestamp tag
+        id: timestamp
+        run: |
+          TIMESTAMP=$(date +'%Y%m%d-%H%M%S')
+          echo "tag=$TIMESTAMP" >> $GITHUB_OUTPUT
+          echo "Generated timestamp tag: $TIMESTAMP"
+
+      # Build et push de l'image backend
+      # Adapter context/file selon la structure du projet (ex: . et ./docker/backend/Dockerfile)
+      - name: 🏗️ Build and push Backend image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./docker/backend/Dockerfile
+          platforms: ${{ env.PLATFORMS }}
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-backend:${{ env.TAG_STAGING }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-backend:${{ env.TAG_STAGING }}-${{ steps.timestamp.outputs.tag }}
+          cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-backend:cache
+          cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-backend:cache,mode=max
+          build-args: |
+            NODE_ENV=production
+            BUILDKIT_INLINE_CACHE=1
+          labels: |
+            org.opencontainers.image.title=${{ env.IMAGE_NAME }} Backend
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=staging
+
+      - name: ✅ Build Summary
+        run: |
+          echo "## 🐳 Docker Image Built & Pushed" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Backend**: \`${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-backend:${{ env.TAG_STAGING }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Commit: \`${{ github.sha }}\` | Branche: \`${{ github.ref_name }}\`" >> $GITHUB_STEP_SUMMARY

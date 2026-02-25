@@ -11,32 +11,31 @@ Tu peux copier tel quel le dossier `gitops-template/` dans un autre dépôt, pui
 ```text
 gitops-template/
 ├── README.md
+├── docs/
+│   ├── FLUXCD_SETUP.md                 # Installation FluxCD et bootstrap
+│   └── FLUX_ARCHITECTURE.md             # Architecture (GitRepository, secrets)
+├── scripts/
+│   ├── install-flux.sh                 # Bootstrap FluxCD (Linux/Mac)
+│   ├── install-flux.ps1                # Bootstrap FluxCD (Windows)
+│   ├── flux-reconcile.sh               # Réconciliation manuelle (Linux/Mac)
+│   └── flux-reconcile.ps1              # Réconciliation manuelle (Windows)
+├── .github/
+│   └── workflows/
+│       ├── docker-build-staging.yml    # Build & push vers Scaleway (staging)
+│       ├── docker-build-production.yml # Build & push sur tag release (prod)
+│       └── DOCKER_BUILD_SETUP.md       # Configuration des secrets et variables
 ├── infrastructure/
-│   └── flux-system/
-│       ├── git-repository.yaml
-│       ├── image-repositories.yaml
-│       ├── image-policies.yaml
-│       ├── kustomizations.yaml
-│       └── kustomization.yaml
+│   ├── flux-system/
+│   ├── cert-manager/                   # ClusterIssuer Let's Encrypt
+│   ├── priority-classes/               # PriorityClass staging/prod/infra
+│   └── helm-releases/                  # Traefik, cert-manager, Prometheus
 └── clusters/
     ├── staging/
-    │   ├── kustomization.yaml
-    │   ├── deployments/
-    │   │   └── backend-deployment.yaml
-    │   ├── services/
-    │   │   ├── backend-service.yaml
-    │   │   └── db-service.yaml
-    │   └── statefulsets/
-    │       └── db-statefulset.yaml
+    │   ├── deployments/, services/, statefulsets/
+    │   └── certificates/               # Exemple Certificate cert-manager
     └── production/
-        ├── kustomization.yaml
-        ├── deployments/
-        │   └── backend-deployment.yaml
-        ├── services/
-        │   ├── backend-service.yaml
-        │   └── db-service.yaml
-        └── statefulsets/
-            └── db-statefulset.yaml
+        ├── deployments/, services/, statefulsets/
+        └── certificates/
 ```
 
 Ce template couvre :
@@ -46,6 +45,8 @@ Ce template couvre :
 - Une base de données **PostgreSQL** managée via StatefulSet
 
 Tu peux ensuite **dupliquer** les manifests `backend-*` pour d'autres services (`admin`, `frontend`, etc.).
+
+- **GitHub Actions** : build et push des images Docker vers le **Scaleway Container Registry** (staging sur `develop`, production sur tag `v*.*.*`).
 
 ---
 
@@ -60,6 +61,7 @@ Dans tous les fichiers, remplace les valeurs suivantes :
 - `__DB_STORAGE_CLASS__` : StorageClass Kubernetes pour PostgreSQL (ex: `scw-bssd-retain`)
 - `__STAGING_NAMESPACE__` : namespace staging (par défaut `__PROJECT_SLUG__-staging`)
 - `__PRODUCTION_NAMESPACE__` : namespace production (par défaut `__PROJECT_SLUG__`)
+- `__LETSENCRYPT_EMAIL__` : email pour les ClusterIssuer Let's Encrypt (cert-manager)
 
 Tu peux également adapter :
 
@@ -71,15 +73,37 @@ Tu peux également adapter :
 
 ### 🚀 Utilisation dans un nouveau projet
 
-1. **Copier le dossier**
+1. **Copier le dossier GitOps**
 
-   Copie `gitops-template/` dans ton nouveau dépôt et renomme-le en `gitops/` :
+   Copie le contenu **hors** `.github` dans ton dépôt sous un dossier `gitops/` :
 
    ```bash
-   cp -r gitops-template gitops
+   mkdir -p gitops
+   cp -r gitops-template/infrastructure gitops-template/clusters gitops/
    ```
 
-2. **Remplacer les placeholders**
+2. **Copier les GitHub Actions**
+
+   Copie le dossier `.github` à la **racine** du dépôt :
+
+   ```bash
+   cp -r gitops-template/.github .
+   ```
+
+   Puis configure les **secrets** GitHub (`SCW_SECRET_KEY`, `CONTAINER_REGISTRY_ENDPOINT`) et les variables **REGISTRY** / **IMAGE_NAME**. Voir [.github/workflows/DOCKER_BUILD_SETUP.md](.github/workflows/DOCKER_BUILD_SETUP.md).
+
+3. **Copier la doc et les scripts FluxCD** (optionnel mais recommandé)
+
+   Pour avoir le guide d’installation et les scripts de bootstrap à la racine du dépôt :
+
+   ```bash
+   cp -r gitops-template/docs .
+   cp -r gitops-template/scripts .
+   ```
+
+   Les scripts `install-flux.sh` / `install-flux.ps1` et `flux-reconcile.sh` / `flux-reconcile.ps1` s’exécutent depuis la racine (où se trouve le dossier `gitops/`).
+
+4. **Remplacer les placeholders**
 
    Dans le nouveau projet, fais un remplacement global :
 
@@ -87,12 +111,12 @@ Tu peux également adapter :
    - `__PROJECT_SLUG__` → slug du projet
    - `__GIT_REPO_URL__` → URL Git du nouveau repo
 
-3. **Adapter les images & namespaces**
+5. **Adapter les images & namespaces**
 
    - Mets à jour `__BACKEND_IMAGE_REPOSITORY__` dans `image-repositories.yaml`
    - Vérifie les namespaces : `__STAGING_NAMESPACE__`, `__PRODUCTION_NAMESPACE__`
 
-4. **Créer les namespaces et secrets**
+6. **Créer les namespaces et secrets**
 
    Crée manuellement les namespaces et secrets (mot de passe DB, JWT, etc.) :
 
@@ -110,10 +134,34 @@ Tu peux également adapter :
      --from-literal=db-password=super-secret
    ```
 
-5. **Branch & bootstrap FluxCD**
+7. **Installer FluxCD et faire le bootstrap**
 
-   - Vérifie la branche Git dans `infrastructure/flux-system/git-repository.yaml`
-   - Suis la doc FluxCD officielle pour le bootstrap du cluster
+   - Installe le CLI Flux : voir [docs/FLUXCD_SETUP.md](docs/FLUXCD_SETUP.md#installation-du-cli-flux)
+   - Depuis la racine du dépôt (où se trouve le dossier `gitops/`) :
+
+   **Linux/Mac :**
+   ```bash
+   cp -r gitops-template/scripts .
+   export FLUX_GITHUB_TOKEN=ghp_xxxxx
+   ./scripts/install-flux.sh --owner <GITHUB_OWNER> --repo <REPO> --branch main
+   ```
+
+   **Windows (PowerShell) :**
+   ```powershell
+   Copy-Item -Recurse gitops-template\scripts scripts
+   $env:FLUX_GITHUB_TOKEN = "ghp_xxxxx"
+   .\scripts\install-flux.ps1 -Owner <GITHUB_OWNER> -Repo <REPO> -Branch main
+   ```
+
+   - Après le bootstrap, crée le secret `github-token` pour le GitRepository applicatif : voir [docs/FLUX_ARCHITECTURE.md](docs/FLUX_ARCHITECTURE.md#créer-le-secret-github-token)
+   - Pour forcer une réconciliation : `./scripts/flux-reconcile.sh --all --with-source` (ou `.ps1` sous Windows)
+
+---
+
+### 📚 Documentation FluxCD
+
+- **[docs/FLUXCD_SETUP.md](docs/FLUXCD_SETUP.md)** : installation du CLI, bootstrap, prérequis, dépannage, commandes utiles.
+- **[docs/FLUX_ARCHITECTURE.md](docs/FLUX_ARCHITECTURE.md)** : les deux GitRepository (flux-system vs applicatif), gestion des secrets, checklist.
 
 ---
 
