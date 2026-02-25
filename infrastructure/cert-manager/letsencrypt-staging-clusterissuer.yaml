@@ -1,0 +1,27 @@
+---
+# ========================================
+# 🧪 CLUSTER ISSUER - LETSENCRYPT STAGING (TEMPLATE)
+# ========================================
+# ClusterIssuer Let's Encrypt pour les certificats de test (staging).
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-staging
+  labels:
+    app: cert-manager
+    issuer: letsencrypt
+    environment: staging
+spec:
+  acme:
+    # Email du compte Let's Encrypt (à remplacer)
+    email: __LETSENCRYPT_EMAIL__
+    privateKeySecretRef:
+      name: letsencrypt-staging-account-key
+    # Serveur ACME de staging
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    # Solveur HTTP-01 via Traefik
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: traefik
+

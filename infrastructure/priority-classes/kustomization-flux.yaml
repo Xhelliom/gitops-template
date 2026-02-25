@@ -1,0 +1,22 @@
+---
+# ========================================
+# 🛡️ KUSTOMIZATION FLUXCD - PRIORITY CLASSES (TEMPLATE)
+# ========================================
+# Kustomization FluxCD pour déployer les PriorityClass génériques.
+# Ces ressources sont cluster-scoped et partagées entre tous les namespaces.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: priority-classes
+  namespace: flux-system
+spec:
+  interval: 10m
+  # 💡 Quand tu copieras ce template, renomme "gitops-template" en "gitops"
+  path: ./gitops/infrastructure/priority-classes
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: myapp-gitops
+  # Pas de healthChecks car les PriorityClass n'ont pas de statut de santé standard
+  timeout: 5m
+

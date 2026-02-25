@@ -1,0 +1,20 @@
+---
+# ========================================
+# 🔐 KUSTOMIZATION FLUXCD - CERT-MANAGER (TEMPLATE)
+# ========================================
+# Kustomization FluxCD pour déployer les ClusterIssuer Let's Encrypt.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: cert-manager-resources
+  namespace: flux-system
+spec:
+  interval: 10m
+  # 💡 Quand tu copieras ce template, renomme "gitops-template" en "gitops"
+  path: ./gitops/infrastructure/cert-manager
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: myapp-gitops
+  timeout: 5m
+

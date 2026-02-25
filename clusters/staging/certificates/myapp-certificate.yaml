@@ -1,0 +1,25 @@
+---
+# ========================================
+# 🔐 CERTIFICAT - MYAPP (STAGING) - TEMPLATE
+# ========================================
+# Exemple de Certificate cert-manager pour un domaine de staging.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: myapp-staging-certificate
+  namespace: myapp-staging
+  labels:
+    app: myapp-staging
+    component: certificate
+    environment: staging
+spec:
+  # Secret Kubernetes qui contiendra le certificat TLS
+  secretName: myapp-staging-cert-secret
+  # Utilise le ClusterIssuer Let's Encrypt (production ou staging selon ton choix)
+  issuerRef:
+    name: letsencrypt-production
+    kind: ClusterIssuer
+  # Noms de domaines à sécuriser (à adapter)
+  dnsNames:
+    - myapp-staging.example.com
+

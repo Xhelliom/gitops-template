@@ -1,0 +1,11 @@
+---
+# HelmRepository pour le chart Helm officiel de Traefik.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: traefik
+  namespace: flux-system
+spec:
+  interval: 1h
+  url: https://traefik.github.io/charts
+

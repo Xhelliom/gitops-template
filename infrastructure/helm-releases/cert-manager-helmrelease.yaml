@@ -1,0 +1,42 @@
+---
+# ========================================
+# 🔐 HELM RELEASE - CERT-MANAGER (TEMPLATE)
+# ========================================
+# Exemple de HelmRelease cert-manager géré par FluxCD.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cert-manager
+  namespace: flux-system
+spec:
+  releaseName: cert-manager
+  targetNamespace: cert-manager
+  interval: 5m
+  chart:
+    spec:
+      chart: cert-manager
+      sourceRef:
+        kind: HelmRepository
+        name: cert-manager
+        namespace: flux-system
+      # Version du chart cert-manager (à adapter à la version souhaitée)
+      version: "v1.18.2"
+  values:
+    # Installation des CRDs cert-manager
+    crds:
+      enabled: true
+
+    # PriorityClass pour protéger cert-manager contre l'éviction
+    global:
+      priorityClassName: infrastructure-critical
+
+    # Ressources minimales d'exemple
+    replicaCount: 1
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+      limits:
+        cpu: "100m"
+        memory: "128Mi"
+

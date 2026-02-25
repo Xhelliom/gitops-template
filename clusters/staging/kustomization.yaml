@@ -15,3 +15,6 @@ resources:
   - services/backend-service.yaml
   - services/db-service.yaml
 
+  # Certificat TLS d'exemple pour un domaine de staging
+  - certificates/myapp-certificate.yaml
+

@@ -1,0 +1,24 @@
+---
+# ========================================
+# 📦 KUSTOMIZATION - HELM RELEASES (TEMPLATE)
+# ========================================
+# Gère les HelmRelease pour :
+# - Traefik (ingress controller)
+# - cert-manager (certificats TLS)
+# - Prometheus (monitoring)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: flux-system
+
+resources:
+  # Helm Repositories
+  - traefik-helmrepository.yaml
+  - cert-manager-helmrepository.yaml
+  - prometheus-helmrepository.yaml
+
+  # Helm Releases
+  - traefik-helmrelease.yaml
+  - cert-manager-helmrelease.yaml
+  - prometheus-helmrelease.yaml
+

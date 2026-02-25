@@ -1,0 +1,14 @@
+---
+# ========================================
+# 📦 KUSTOMIZATION - CERT-MANAGER RESOURCES (TEMPLATE)
+# ========================================
+# Gère les ClusterIssuer Let's Encrypt (staging / production).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Pas de namespace car les ClusterIssuer sont cluster-scoped
+
+resources:
+  - letsencrypt-production-clusterissuer.yaml
+  - letsencrypt-staging-clusterissuer.yaml
+

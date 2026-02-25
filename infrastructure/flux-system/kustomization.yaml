@@ -16,3 +16,12 @@ resources:
   # Kustomizations qui appliquent les manifests des environnements (staging / production)
   - kustomizations.yaml
 
+  # Helm Releases - Traefik, cert-manager, Prometheus
+  - ../helm-releases
+
+  # Cert-Manager - ClusterIssuer Let's Encrypt (via Kustomization FluxCD)
+  - ../cert-manager/kustomization-flux.yaml
+
+  # Priority Classes - Protection contre l'éviction (via Kustomization FluxCD)
+  - ../priority-classes/kustomization-flux.yaml
+

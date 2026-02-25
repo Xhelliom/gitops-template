@@ -1,0 +1,19 @@
+---
+# ========================================
+# 🚀 PRIORITY CLASS - PRODUCTION CRITIQUE (TEMPLATE)
+# ========================================
+# PriorityClass pour les pods de production essentiels (API, backend, DB, etc.).
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: production-critical
+  labels:
+    app: priority-class
+    type: production
+    environment: production
+description: "PriorityClass pour les pods de production essentiels. Priorité élevée pour éviter l'éviction en cas de memory pressure."
+# Valeur élevée pour protéger les pods de production
+value: 1000000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+

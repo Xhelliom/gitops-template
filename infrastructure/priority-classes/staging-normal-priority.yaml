@@ -1,0 +1,19 @@
+---
+# ========================================
+# 🧪 PRIORITY CLASS - STAGING NORMAL (TEMPLATE)
+# ========================================
+# PriorityClass pour les pods de staging (environnement de test).
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: staging-normal
+  labels:
+    app: priority-class
+    type: staging
+    environment: staging
+description: "PriorityClass pour les pods de staging. Priorité normale pour l'environnement de test."
+# Valeur normale (100) pour les pods de staging
+value: 100
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+

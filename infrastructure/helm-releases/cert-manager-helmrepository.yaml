@@ -1,0 +1,11 @@
+---
+# HelmRepository pour le chart Helm officiel de cert-manager.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: cert-manager
+  namespace: flux-system
+spec:
+  interval: 1h
+  url: https://charts.jetstack.io
+

@@ -1,0 +1,19 @@
+# ========================================
+# 📦 KUSTOMIZATION - PRIORITY CLASSES (TEMPLATE)
+# ========================================
+# Définit des PriorityClass génériques pour :
+# - l'infrastructure critique
+# - la production
+# - le monitoring
+# - le staging
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Pas de namespace car les PriorityClass sont cluster-scoped
+
+resources:
+  - infrastructure-critical-priority.yaml
+  - production-critical-priority.yaml
+  - monitoring-normal-priority.yaml
+  - staging-normal-priority.yaml
+

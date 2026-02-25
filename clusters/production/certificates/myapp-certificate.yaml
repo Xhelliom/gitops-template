@@ -1,0 +1,26 @@
+---
+# ========================================
+# 🔐 CERTIFICAT - MYAPP (PRODUCTION) - TEMPLATE
+# ========================================
+# Exemple de Certificate cert-manager pour un domaine de production.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: myapp-production-certificate
+  namespace: myapp
+  labels:
+    app: myapp
+    component: certificate
+    environment: production
+spec:
+  # Nom de domaine principal
+  commonName: myapp.example.com
+  # Secret Kubernetes qui contiendra le certificat TLS
+  secretName: myapp-production-cert-secret
+  # Liste des domaines couverts par le certificat
+  dnsNames:
+    - myapp.example.com
+  issuerRef:
+    name: letsencrypt-production
+    kind: ClusterIssuer
+

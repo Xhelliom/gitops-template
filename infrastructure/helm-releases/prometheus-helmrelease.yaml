@@ -1,0 +1,35 @@
+---
+# ========================================
+# 📊 HELM RELEASE - PROMETHEUS (TEMPLATE)
+# ========================================
+# Exemple de HelmRelease kube-prometheus-stack géré par FluxCD.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: prometheus
+  namespace: flux-system
+spec:
+  releaseName: prometheus
+  targetNamespace: default
+  interval: 5m
+  chart:
+    spec:
+      chart: kube-prometheus-stack
+      sourceRef:
+        kind: HelmRepository
+        name: prometheus-community
+        namespace: flux-system
+      version: ">=55.0.0"
+  values:
+    # PriorityClass pour les composants de monitoring
+    global:
+      priorityClassName: monitoring-normal
+
+    # Exemple minimal : Prometheus/Grafana/Alertmanager peuvent être ajustés selon les besoins
+    prometheus:
+      enabled: true
+    grafana:
+      enabled: false
+    alertmanager:
+      enabled: false
+

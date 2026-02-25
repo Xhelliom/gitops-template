@@ -1,0 +1,20 @@
+---
+# ========================================
+# 🛡️ PRIORITY CLASS - INFRASTRUCTURE CRITIQUE (TEMPLATE)
+# ========================================
+# PriorityClass pour les composants d'infrastructure critiques
+# (Traefik, cert-manager, ingress controller, etc.).
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: infrastructure-critical
+  labels:
+    app: priority-class
+    type: infrastructure
+    environment: all
+description: "PriorityClass pour les composants d'infrastructure critiques (Traefik, cert-manager, etc.)."
+# Valeur très élevée pour éviter l'éviction des composants d'infrastructure
+value: 1000000000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+
